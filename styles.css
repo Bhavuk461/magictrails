@@ -89,7 +89,13 @@ em{font-style:italic;color:var(--accent-deep)}
 /* suppress transitions on first paint */
 .cs-no-anim .cs-frame{transition:none !important}
 
-/* -- slide -- */
+/* -- slide --
+   Every slide is the full size of the slider; only its frame is the card. So
+   the slide must never be a hit target itself, in any state. A queued slide
+   that took pointer events used to sit over the whole slider at its z-index,
+   and the first card's slide swallowed every click meant for the second and
+   third cards beneath it - which is why only the first card ever worked. The
+   frames opt back in below, and a child can, under a parent that opts out. */
 .cs-slide{position:absolute;inset:0;pointer-events:none}
 
 /* -- frame (card ↔ fullscreen morph) -- */
@@ -154,7 +160,7 @@ em{font-style:italic;color:var(--accent-deep)}
 .cs-slide.cs-shrinking{z-index:8 !important}
 
 /* next-1 (leftmost) */
-.cs-slide[data-state="next-1"]{z-index:12;pointer-events:auto}
+.cs-slide[data-state="next-1"]{z-index:12}
 .cs-slide[data-state="next-1"] .cs-frame{
   top:calc(100% - var(--card-b) - var(--card-h));
   left:calc(100% - var(--card-r) - 3 * var(--card-w) - 2 * var(--card-gap));
@@ -162,7 +168,7 @@ em{font-style:italic;color:var(--accent-deep)}
   border-radius:14px;opacity:1;cursor:pointer;pointer-events:auto;
 }
 /* next-2 (middle) */
-.cs-slide[data-state="next-2"]{z-index:11;pointer-events:auto}
+.cs-slide[data-state="next-2"]{z-index:11}
 .cs-slide[data-state="next-2"] .cs-frame{
   top:calc(100% - var(--card-b) - var(--card-h));
   left:calc(100% - var(--card-r) - 2 * var(--card-w) - 1 * var(--card-gap));
@@ -170,13 +176,31 @@ em{font-style:italic;color:var(--accent-deep)}
   border-radius:14px;opacity:1;cursor:pointer;pointer-events:auto;
 }
 /* next-3 (rightmost) */
-.cs-slide[data-state="next-3"]{z-index:10;pointer-events:auto}
+.cs-slide[data-state="next-3"]{z-index:10}
 .cs-slide[data-state="next-3"] .cs-frame{
   top:calc(100% - var(--card-b) - var(--card-h));
   left:calc(100% - var(--card-r) - 1 * var(--card-w));
   width:var(--card-w);height:var(--card-h);
   border-radius:14px;opacity:1;cursor:pointer;pointer-events:auto;
 }
+/* A card a jump sends two or more slots further back. Clicking the middle
+   card has to put the first card at the back of the queue while the last one
+   moves to the front - and slid there directly the two pass straight through
+   each other. So this one leaves through the front instead: it drifts left as
+   it fades, is moved while it is invisible, and rejoins the back from the
+   right. Every other card moves exactly as it does for a one-step turn. */
+.cs-slide.cs-loop .cs-frame{
+  transition:
+    top 0s linear .52s,left 0s linear .52s,
+    width 0s linear .52s,height 0s linear .52s;
+  animation:csLoop var(--dur) cubic-bezier(.45,0,.25,1)}
+@keyframes csLoop{
+  0%  {opacity:1;transform:none}
+  40% {opacity:0;transform:translateX(-26px)}
+  58% {opacity:0;transform:translateX(30px)}
+  100%{opacity:1;transform:none}
+}
+
 /* hidden */
 .cs-slide[data-state="hidden"]{z-index:1}
 .cs-slide[data-state="hidden"] .cs-frame{
@@ -294,8 +318,32 @@ em{font-style:italic;color:var(--accent-deep)}
 .contact{text-align:center;padding:clamp(90px,14vw,170px) clamp(20px,6vw,90px)}
 .contact h2{font-size:clamp(2.2rem,6vw,4.4rem);color:var(--ink)}
 .contact p{color:var(--ink-soft);margin:18px 0 34px;font-size:1.1rem}
+/* Email and WhatsApp side by side, wrapping to two centred rows on a phone.
+   The reveal rides on this row rather than on the buttons: the magnetic hover
+   writes an inline transform on a button, which would fight a reveal's own. */
+.contact__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+/* The outline partner to .btn-primary - the same height and radius, so the
+   two read as a pair, one filled and one not. Not WhatsApp's own green: on
+   this site the warm accent is the colour of getting in touch, and a green
+   button would be the one cool hue on the page. */
+.btn-wa{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:14px 30px;border-radius:46px;border:1px solid var(--accent);
+  color:var(--accent-deep);font-weight:600;letter-spacing:.01em;
+  transition:transform .5s var(--ease),background .4s,color .4s,border-color .4s;
+  will-change:transform}
+.btn-wa:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-wa .social__icon{width:18px;height:18px}
 
 .site-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:30px clamp(20px,6vw,90px);border-top:1px solid var(--line);color:var(--muted);font-size:.86rem}
+
+/* ---- socials ----
+   The glyph takes its colour from the text beside it, so the same link sits
+   quietly in a muted footer, in the accent of the phone menu, and on the
+   night page's dark ground without a rule per place. */
+.social{display:inline-flex;align-items:center;gap:8px;transition:color .3s}
+.social__icon{width:15px;height:15px;flex:0 0 auto;fill:currentColor}
+.social:hover{color:var(--accent-deep)}
 
 /* ---- reveal ---- */
 .reveal{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
@@ -357,7 +405,7 @@ em{font-style:italic;color:var(--accent-deep)}
   font-variant-numeric:tabular-nums}
 .mobile-nav__rest{display:flex;flex-direction:column;gap:16px;margin-top:30px}
 .mobile-nav__rest a{color:var(--ink-soft);font-size:1rem}
-.mobile-nav__rest a:last-child{color:var(--accent-deep)}
+.mobile-nav__rest a[href^="mailto:"],.mobile-nav__rest .social{color:var(--accent-deep)}
 /* Short staggered entrance. */
 .mobile-nav__treks li,.mobile-nav__rest{opacity:0;transform:translateY(10px)}
 .mobile-nav.open .mobile-nav__treks li,
@@ -478,6 +526,7 @@ em{font-style:italic;color:var(--accent-deep)}
   .hero-title .line{padding-bottom:.1em;margin-bottom:-.1em}
   .hero-sub{margin:20px 0 28px;font-size:1rem;max-width:34ch}
   .btn-primary{padding:15px 28px}
+  .btn-wa{padding:14px 26px}
 
   /* --- treks: desktop slider chrome off, carousel on --- */
   .cine-slider{

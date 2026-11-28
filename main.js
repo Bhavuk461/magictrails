@@ -310,6 +310,21 @@
         });
       }
 
+      /* A card that has to travel two or more slots back along the queue
+         would slide straight through a card travelling the other way, so it
+         loops round instead (.cs-loop). Only clicking the middle card does
+         this; a one-step turn either way never moves a card more than one
+         slot. Marked before the states change, so the class and the new
+         position arrive in the same style pass. */
+      var looping = [];
+      for(var i = 0; i < N; i++){
+        var from = slotOf(i, current), to = slotOf(i, targetIdx);
+        if(from > 0 && to > 0 && to - from >= 2){
+          slides[i].classList.add('cs-loop');
+          looping.push(slides[i]);
+        }
+      }
+
       var oldSlide = slides[current];
       current = targetIdx;
 
@@ -325,8 +340,15 @@
       /* After transition completes, remove shrinking class and unlock */
       setTimeout(function(){
         oldSlide.classList.remove('cs-shrinking');
+        looping.forEach(function(s){ s.classList.remove('cs-loop'); });
         isLocked = false;
       }, 1200);
+    }
+
+    /* 0 is the hero, 1-3 the cards left to right, -1 anything further back. */
+    function slotOf(i, activeIdx){
+      var offset = (i - activeIdx + N) % N;
+      return offset <= 3 ? offset : -1;
     }
 
     /* ---- Initial state (no animation) ---- */
@@ -489,6 +511,33 @@
         btn.style.transform = 'translate('+ ((e.clientX-r.left-r.width/2)*0.25) +'px,'+ ((e.clientY-r.top-r.height/2)*0.35) +'px)';
       });
       btn.addEventListener('mouseleave', function(){ btn.style.transform=''; });
+    });
+  }
+
+  /* ========== EMAIL ON A COMPUTER ==========
+     A mailto: link hands the address to whatever the system calls its mail
+     app. A phone always has one. A laptop often does not, and Windows then
+     stops to ask which app should open it - a dead end for most people. So on
+     a pointer-and-hover device (the same test the magnetic buttons use) the
+     link opens Gmail's compose window in a new tab instead, carrying the
+     subject over, so "Reserve your spot" still arrives labelled with its trek.
+
+     The href is rewritten rather than the click caught, so hovering shows
+     where the link really goes and a middle-click works. trek.js has already
+     built its booking links by now - it is deferred, and listed first. */
+  if(window.matchMedia('(hover:hover) and (pointer:fine)').matches){
+    document.querySelectorAll('a[href^="mailto:"]').forEach(function(a){
+      var m = /^mailto:([^?]*)(?:\?(.*))?$/i.exec(a.getAttribute('href'));
+      if(!m) return;
+      var to = m[1];
+      try{ to = decodeURIComponent(to); }catch(e){}
+      var q = new URLSearchParams(m[2] || '');
+      var url = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(to);
+      if(q.get('subject')) url += '&su=' + encodeURIComponent(q.get('subject'));
+      if(q.get('body'))    url += '&body=' + encodeURIComponent(q.get('body'));
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener';
     });
   }
 
