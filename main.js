@@ -388,7 +388,20 @@
   }, 2500);
 
   var heroTitle = document.querySelector('.hero-title.kinetic');
-  if(heroTitle){ requestAnimationFrame(function(){ setTimeout(function(){ heroTitle.classList.add('in'); },120); }); }
+  if(heroTitle){
+    if(document.documentElement.classList.contains('mt-intro-pending')){
+      var heroShown = false;
+      var showHero = function(){
+        if(heroShown) return;
+        heroShown = true;
+        heroTitle.classList.add('in');
+      };
+      window.addEventListener('mt:intro-reveal', showHero, { once: true });
+      setTimeout(showHero, 3200);
+    } else {
+      requestAnimationFrame(function(){ setTimeout(function(){ heroTitle.classList.add('in'); },120); });
+    }
+  }
 
   /* ========== COUNT-UP STATS ========== */
   var counters = document.querySelectorAll('.num[data-count]');

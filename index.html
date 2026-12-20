@@ -13,10 +13,33 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..900&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="hero.webp" imagesrcset="img/hero-480.webp 480w, img/hero-960.webp 960w, img/hero-1440.webp 1440w, hero.webp 1920w" imagesizes="100vw" fetchpriority="high" />
   <link rel="stylesheet" href="styles.css" />
-  <noscript><style>.reveal{opacity:1!important;transform:none!important}.hero-title .line>*{transform:none!important}</style></noscript>
+  <script>
+    /* Intro bootstrap: decide before first paint so a fresh visit never flashes
+       the hero ahead of the opaque ASCII dawn curtain. Pass ?intro=1 to replay. */
+    (function(){
+      try{
+        var force = /[?&]intro=1(?:&|$)/.test(location.search);
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+        var seen = !force && sessionStorage.getItem('mt_intro_seen') === '1';
+        var deepHash = !force && /^#(treks|about|contact)$/i.test(location.hash);
+        if(!reduced && !seen && !deepHash) document.documentElement.classList.add('mt-intro-pending');
+      }catch(e){}
+    })();
+  </script>
+  <noscript><style>.mt-intro{display:none!important}.reveal{opacity:1!important;transform:none!important}.hero-title .line>*{transform:none!important}</style></noscript>
 </head>
 <body>
+
+  <div class="mt-intro" id="mt-intro" aria-hidden="true">
+    <canvas class="mt-intro__canvas"></canvas>
+    <div class="mt-intro__hud">
+      <span class="mt-intro__pill mt-intro__pill--coord">30.49° N · 79.22° E</span>
+      <span class="mt-intro__pill mt-intro__pill--mid">▲ MAGICTRAILS · <span data-intro-elev>3,000</span> m</span>
+      <span class="mt-intro__pill mt-intro__pill--skip">Tap to skip</span>
+    </div>
+  </div>
 
   <header class="site-header">
     <a href="index.html" class="brand">
@@ -108,6 +131,7 @@
 
   <script src="img-manifest.js"></script>
   <script src="img.js"></script>
+  <script src="intro.js" defer></script>
   <script src="data.js"></script>
   <script src="main.js" defer></script>
 </body>
