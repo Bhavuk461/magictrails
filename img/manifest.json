@@ -141,6 +141,98 @@
    1877
   ]
  },
+ "Kedarkantha trek/back.webp": {
+  "dir": "img/kedarkantha-trek",
+  "h": 840,
+  "stem": "back",
+  "w": 1280,
+  "widths": [
+   480,
+   960,
+   1280
+  ]
+ },
+ "Kedarkantha trek/camp-pines.webp": {
+  "dir": "img/kedarkantha-trek",
+  "h": 960,
+  "stem": "camp-pines",
+  "w": 1280,
+  "widths": [
+   480,
+   960
+  ]
+ },
+ "Kedarkantha trek/dawn-ridge.webp": {
+  "dir": "img/kedarkantha-trek",
+  "h": 1280,
+  "stem": "dawn-ridge",
+  "w": 960,
+  "widths": [
+   480,
+   960
+  ]
+ },
+ "Kedarkantha trek/dusk-tents.webp": {
+  "dir": "img/kedarkantha-trek",
+  "h": 1280,
+  "stem": "dusk-tents",
+  "w": 960,
+  "widths": [
+   480,
+   960
+  ]
+ },
+ "Kedarkantha trek/juda-ka-talab.webp": {
+  "dir": "img/kedarkantha-trek",
+  "h": 960,
+  "stem": "juda-ka-talab",
+  "w": 1280,
+  "widths": [
+   480,
+   960
+  ]
+ },
+ "Kedarkantha trek/pine-canopy.webp": {
+  "dir": "img/kedarkantha-trek",
+  "h": 1280,
+  "stem": "pine-canopy",
+  "w": 960,
+  "widths": [
+   480,
+   960
+  ]
+ },
+ "Kedarkantha trek/summit-crest.webp": {
+  "dir": "img/kedarkantha-trek",
+  "h": 1280,
+  "stem": "summit-crest",
+  "w": 960,
+  "widths": [
+   480,
+   960
+  ]
+ },
+ "Kedarkantha trek/summit-quiet.webp": {
+  "dir": "img/kedarkantha-trek",
+  "h": 1280,
+  "stem": "summit-quiet",
+  "w": 960,
+  "widths": [
+   480,
+   960
+  ]
+ },
+ "Kedarkantha trek/title.webp": {
+  "dir": "img/kedarkantha-trek",
+  "h": 960,
+  "stem": "title",
+  "w": 1280,
+  "widths": [
+   480,
+   960,
+   1280
+  ]
+ },
  "Kuari pass trek/IMG_0019_Original.webp": {
   "dir": "img/kuari-pass-trek",
   "h": 4032,

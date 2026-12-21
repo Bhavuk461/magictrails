@@ -152,12 +152,14 @@
         '</li>';
     }).join('');
 
+    var words = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
+    var routeCount = (words[window.TREKS.length] || window.TREKS.length) + ' routes';
     var wrap = document.createElement('div');
     wrap.className = 'mt-stack';
     wrap.innerHTML =
       '<div class="mt-stack__head">' +
         '<h2>The trails</h2>' +
-        '<span class="count">Four routes</span>' +
+        '<span class="count">' + routeCount + '</span>' +
       '</div>' +
       '<ul class="mt-stack__list">' + bands + '</ul>';
     track.appendChild(wrap);

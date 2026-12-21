@@ -57,13 +57,14 @@
   var nameEl  = root.querySelector('[data-intro-name]');
 
   var STEPS = [
-    { at: 40,  idx: '01', name: 'Chopta Tungnath', pct: 0.22 },
-    { at: 300, idx: '02', name: 'Buran Ghati',     pct: 0.44 },
-    { at: 540, idx: '03', name: 'Roopkund',        pct: 0.66 },
-    { at: 780, idx: '04', name: 'Kuari Pass',      pct: 0.86 }
+    { at: 40,  idx: '01', name: 'Chopta Tungnath', pct: 0.18 },
+    { at: 240, idx: '02', name: 'Buran Ghati',     pct: 0.36 },
+    { at: 440, idx: '03', name: 'Roopkund',        pct: 0.54 },
+    { at: 640, idx: '04', name: 'Kuari Pass',      pct: 0.72 },
+    { at: 840, idx: '05', name: 'Kedarkantha',     pct: 0.88 }
   ];
 
-  var HERO_LOCK        = 1020;
+  var HERO_LOCK        = 1060;
   var EXPAND_DELAY     = 140;  /* pause on framed hero before fullscreen expansion */
   var REVEAL_OFFSET    = 680;  /* reveal live header & kinetic headline mid-expansion */
   var DONE_OFFSET      = 900;  /* begin invisible fade-out once expanded */
@@ -198,7 +199,7 @@
     }
 
     root.classList.add('is-hero');
-    if (idxEl) idxEl.textContent = '05';
+    if (idxEl) idxEl.textContent = '06';
     if (nameEl) nameEl.textContent = 'Himalaya · India';
     if (fillEl) fillEl.style.transform = 'scaleX(1)';
 

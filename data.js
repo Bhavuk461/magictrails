@@ -6,6 +6,8 @@
 //              tall one, swapped by media query), with the reading raised off
 //              it on soft beige panels
 //   nocturne - night sky with a drifting starfield
+//   alpenglow - crisp glacier-snow ground warmed by dawn gold, with drifting
+//               high-altitude snow dust and alpenglow horizon light
 //
 // `galleryStyle` picks how the photographs are presented:
 //   frames    (default) a lead plate and a grid, each photo in its own frame
@@ -138,6 +140,47 @@ window.TREKS = [
       { h: 'Why it stays with you', p: 'For relatively little effort, the views are absurdly generous. The ridge walk toward the pass feels like strolling along the spine of the Himalaya, with a wall of white giants close enough to touch. In winter, fresh snow turns the whole trail into something out of a fairytale.' },
       { h: 'The journey', p: 'From Rishikesh we drive to the trailhead near Joshimath and walk in via forest and meadow camps to Kuari Pass and the Gorson Bugyal viewpoints. Short days, big rewards, and campsites positioned for sunrise on Nanda Devi.' },
       { h: 'Best for', p: 'Beginners ready for their second step up, families with fit teens, and anyone who wants the iconic Nanda Devi panorama without a strenuous expedition.' }
+    ]
+  },
+  {
+    slug: 'kedarkantha',
+    theme: 'alpenglow',
+    name: 'Kedarkantha',
+    folder: 'Kedarkantha trek',
+    price: '₹5,099',
+    duration: '5 Nights / 6 Days',
+    route: 'Dehradun to Dehradun',
+    altitude: '~3,810 m',
+    grade: 'Easy \u2013 Moderate',
+    tagline: 'India\u2019s quintessential winter summit \u2014 frozen pine camps, Juda Ka Talab, and a 360\u00b0 sunrise in snow.',
+    gallery: [
+      // lead plate: orange & saffron dome tents pitched in fresh snow below deodar pines
+      { src: 'camp-pines.webp', frame: 'mat',
+        title: 'Snow camp under the pines', sub: 'Saffron and orange domes dug into fresh powder below the treeline' },
+      // blue-hour camp tents as the sun dips behind the ridge
+      { src: 'dusk-tents.webp', frame: 'arch',
+        title: 'Blue hour at camp', sub: 'Last sun cresting the snow ridge while camp cools to cobalt' },
+      // morning light piercing snow-dusted Himalayan cedars
+      { src: 'pine-canopy.webp', frame: 'deckle',
+        title: 'Sun through frozen cedar', sub: 'Clear winter air and towering snow-laden oaks on the climb out of Sankri' },
+      // Juda Ka Talab — the iconic frozen alpine lake
+      { src: 'juda-ka-talab.webp', frame: 'film',
+        title: 'Juda Ka Talab, frozen', sub: 'A high-altitude mirror locked in winter ice, ringed by pine and quiet' },
+      // golden sunrise flare along the summit snow ridge
+      { src: 'dawn-ridge.webp', frame: 'vignette',
+        title: 'First light on the crest', sub: 'Watching the sun break over the snow line from the final ridge' },
+      // solitary pause on the summit stone
+      { src: 'summit-quiet.webp', frame: 'arch',
+        title: 'Quiet at 3,810 m', sub: 'A pause on the summit rock while blue Garhwal valleys wake below' },
+      // wide-armed summit panorama facing the wall of snow giants
+      { src: 'summit-crest.webp', frame: 'mat',
+        title: 'The 360\u00b0 horizon', sub: 'Swargarohini, Bandarpoonch and Black Peak lined up in clear winter sky' }
+    ],
+    intro: 'If you have ever pictured a classic Himalayan winter trek, it looks like Kedarkantha. Starting from the timbered mountain village of Sankri, the trail climbs through snow-quiet oak and pine forests to the frozen mirror of Juda Ka Talab, then pitches camp in wide white clearings before an unforgettable pre-dawn push. At sunrise, the summit at 3,810 m catches first alpenglow across a 360\u00b0 crown of Garhwal giants.',
+    sections: [
+      { h: 'Why it stays with you', p: 'Every campsite on Kedarkantha feels like a postcard you stepped inside \u2014 glowing tents sunk in fresh powder beneath tall deodars, the crunch of frost before dawn, and a summit morning where Swargarohini, Bandarpoonch, Kala Nag and Draupadi Ka Danda light up rose-gold all around you.' },
+      { h: 'The journey', p: 'We drive out of Dehradun into the Govind Wildlife Sanctuary to Sankri, then ascend at an easy rhythm via Juda Ka Talab and Kedarkantha Base Camp. Summit day begins under stars with headlamps tracing the ridge, rewarding you with sunrise at the top before descending through pine clearings back to Sankri.' },
+      { h: 'Best for', p: 'First-time winter trekkers, groups of friends chasing real Himalayan snow, and anyone wanting a true summit morning without technical climbing.' }
     ]
   }
 ];

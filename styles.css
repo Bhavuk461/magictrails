@@ -121,6 +121,7 @@ em{font-style:italic;color:var(--accent-deep)}
 /* Cards take focus when they act as buttons (see rebindCardClicks). */
 .cs-frame:focus-visible{outline:2px solid #ffd79a;outline-offset:3px}
 .cs-slide:nth-child(4) .cs-frame__img{object-position:center 30%}
+.cs-slide:nth-child(5) .cs-frame__img{object-position:center 66%}
 
 .cs-frame__label{
   position:absolute;bottom:0;left:0;right:0;z-index:3;
@@ -426,8 +427,8 @@ em{font-style:italic;color:var(--accent-deep)}
    tall phone and on a small one alike. svh, not vh, so the sum still holds
    while the browser chrome is showing - which is the tightest case. */
 .mt-stack{
-  --chrome:214px;                  /* header + paddings + heading + three gaps */
-  --band-h:clamp(96px, calc((100svh - var(--chrome)) / 4), 190px);
+  --chrome:224px;                  /* header + paddings + heading + four gaps */
+  --band-h:clamp(88px, calc((100svh - var(--chrome)) / 5), 165px);
   padding:clamp(26px,7vw,44px) clamp(20px,6vw,40px) clamp(28px,6vw,40px)}
 .mt-stack__head{
   display:flex;align-items:baseline;justify-content:space-between;gap:16px;
@@ -455,6 +456,7 @@ em{font-style:italic;color:var(--accent-deep)}
 /* Four bands cut from four photographs would otherwise all sit at the same
    height in their frame, which reads as a template rather than as a set. */
 .tband:nth-child(2n) .tband__media img{object-position:center 58%}
+.tband:nth-child(5) .tband__media img{object-position:center 68%}
 
 /* All the type sits along the foot of the band, so that is where the weight
    goes. A left-to-right wash was the first attempt and it left the price
@@ -603,6 +605,7 @@ html.mt-intro-pending:not(.mt-intro-free) .site-header{opacity:0;transform:trans
   will-change:transform,opacity;
   transition:transform .55s var(--ease)}
 .mt-intro__slide--kuari{object-position:center 38%}
+.mt-intro__slide--kedar{object-position:center 65%}
 .mt-intro__slide.is-on{opacity:1;transform:scale(1.01)}
 
 /* Final hero layer matches .hero-bg geometry pixel-for-pixel for an invisible match-cut */

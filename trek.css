@@ -1,10 +1,12 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    TREK DETAIL PAGE
 
-   One design system, three grounds:
-     journal   printed field-journal on paper
-     verdant   beige-green, with leaf vines that grow as you scroll
-     nocturne  night sky with a drifting starfield
+   One design system, five grounds:
+     journal    printed field-journal on paper
+     verdant    beige-green, with leaf vines that grow as you scroll
+     bloom      fixed photographic ground behind soft beige reading panels
+     nocturne   night sky with a drifting starfield
+     alpenglow  crisp glacier-snow ground warmed by dawn gold, with snow dust
    They share every component below — type scale, hairline rules, ledger,
    gallery, frames, rail — and diverge only in ground, hero shape, density
    and ambience. The theme comes from data.js and lands on <html data-theme>.
@@ -115,6 +117,50 @@ html[data-theme="nocturne"] .bookbar__cta{color:#0b1020}
 html[data-theme="nocturne"] ::selection{background:var(--accent);color:#0b1020}
 html[data-theme="verdant"] ::selection,
 html[data-theme="bloom"] ::selection{background:var(--accent);color:#fff}
+
+/* ---- alpenglow: glacier snow kissed by winter sunrise gold (Kedarkantha).
+   Cool alpine-slate ink clears WCAG AA cleanly over snow white, while warm
+   alpenglow copper accents echo the summit dawn and orange snow-camp tents. ---- */
+html[data-theme="alpenglow"]{
+  --bg:#eef2f7;
+  --bg-2:#e2e9f2;
+  --surface:#f9fbfd;
+  --ink:#1a2433;
+  --ink-soft:#3d4d61;
+  --muted:#55657a;         /* 5.3:1 on --bg, 5.9:1 on --surface */
+  --line:#cfd9e4;
+  --accent:#c96a34;
+  --accent-deep:#9c4a1d;   /* 5.6:1 on --bg */
+  --shadow-sm:0 6px 18px -10px rgba(24,36,54,.24);
+  --shadow-md:0 22px 44px -22px rgba(24,36,54,.30);
+  --shadow-lg:0 40px 80px -34px rgba(24,36,54,.38);
+}
+html[data-theme="alpenglow"] body{
+  background-color:var(--bg);
+  background-image:linear-gradient(180deg, #faf1ea 0%, #f1f4f9 24%, var(--bg) 56%, var(--bg-2) 100%);
+}
+html[data-theme="alpenglow"] .site-header{
+  background:rgba(249,251,253,.84);
+  box-shadow:0 1px 0 rgba(26,36,51,.07)}
+html[data-theme="alpenglow"] body::after{opacity:.10}
+html[data-theme="alpenglow"] ::selection{background:var(--accent);color:#fff}
+html[data-theme="alpenglow"] .hero-full{
+  box-shadow:0 22px 48px -30px rgba(18,30,48,.55)}
+html[data-theme="alpenglow"] .hero-full .plate img{object-position:center 68%}
+@media(max-width:900px){
+  html[data-theme="alpenglow"] .hero-full .plate img{object-position:36% 68%}
+  html[data-theme="alpenglow"] .hero-full__inner{padding-bottom:clamp(124px,17vh,164px)}
+}
+html[data-theme="alpenglow"] .hero-full .plate__veil{
+  background:linear-gradient(180deg,
+    rgba(14,22,36,.42) 0%,
+    rgba(14,22,36,.12) 26%,
+    rgba(14,22,36,.06) 44%,
+    rgba(14,22,36,.44) 72%,
+    rgba(14,22,36,.72) 90%,
+    rgba(14,22,36,.82) 100%)}
+html[data-theme="alpenglow"] .band{
+  background:linear-gradient(135deg, rgba(249,251,253,.92) 0%, rgba(250,240,231,.72) 100%)}
 
 /* ---- the ground on narrow screens ----
    styles.css moves the homepage's warm ground onto a fixed body::before below
@@ -742,6 +788,35 @@ html.is-lite .sky__star{animation:none;opacity:var(--max,.7)}
   .vine-leaf{opacity:.85;transform:none}
 }
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   AMBIENCE — alpenglow snow dust & dawn wash (Kedarkantha)
+   Fixed, GPU-only transform drift — soft high-altitude frost motes plus a
+   faint sunrise glow along the upper horizon.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.snow{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.snow::before{
+  content:'';position:absolute;inset:0 0 auto 0;height:42vh;
+  background:radial-gradient(80% 100% at 72% 0%, rgba(242,169,115,.16) 0%, rgba(235,190,152,.06) 48%, transparent 78%)}
+.snow__mote{
+  position:absolute;top:-12px;border-radius:50%;
+  background:radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(196,214,234,.55) 65%, transparent 100%);
+  box-shadow:0 0 6px rgba(130,162,196,.22);
+  opacity:0;
+  animation:mtSnowFall var(--dur,18s) linear var(--delay,0s) infinite}
+.snow__mote.is-gold{
+  background:radial-gradient(circle, rgba(255,232,204,.95) 0%, rgba(217,134,82,.42) 70%, transparent 100%)}
+@keyframes mtSnowFall{
+  0%   {opacity:0;transform:translate3d(0,0,0)}
+  12%  {opacity:var(--op,.55)}
+  86%  {opacity:var(--op,.55)}
+  100% {opacity:0;transform:translate3d(var(--dx,34px),104vh,0)}
+}
+html[data-theme="alpenglow"] #trek-root > *{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){
+  .snow__mote{display:none}
+}
+
 
 /* ═══════════════════════════════════════════════════════════════════════════
    GROUND — bloom (Roopkund): the photograph
@@ -1278,6 +1353,8 @@ html.is-lite body::after{mix-blend-mode:normal;opacity:.07}
 /* A blurred backdrop behind a fixed header is recomputed as the page moves. */
 html.is-lite .site-header{backdrop-filter:none;background:rgba(251,246,236,.96)}
 html.is-lite[data-theme="nocturne"] .site-header{background:rgba(11,16,32,.95)}
+html.is-lite[data-theme="alpenglow"] .site-header{background:rgba(249,251,253,.96)}
+html.is-lite .snow__mote{box-shadow:none}
 html.is-lite .lightbox__ui button{backdrop-filter:none;background:rgba(24,19,12,.8)}
 /* feTurbulence + feDisplacementMap, re-rasterised on every resize. */
 html.is-lite .frame-deckle .shot__btn::before{filter:none;box-shadow:var(--shadow-sm)}

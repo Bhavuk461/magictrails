@@ -38,6 +38,7 @@ TREK_FOLDERS = [
     "Buran ghati",
     "Roopkund trek",
     "Kuari pass trek",
+    "Kedarkantha trek",
 ]
 ROOT_IMAGES = ["hero.webp"]
 

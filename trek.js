@@ -161,6 +161,10 @@
            '<span class="lbl">' + g.replace(' – ', '–') + '</span></li>';
   }).join('');
 
+  var otherCount = treks.length - 1;
+  var otherWords = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'];
+  var otherLabel = otherWords[otherCount] || String(otherCount);
+
   var ledger =
     '<section class="ledger" aria-labelledby="glance-h">' +
       '<div class="ledger__inner">' +
@@ -168,7 +172,7 @@
         '<dl class="facts reveal">' + factRows + '</dl>' +
         '<div class="viz">' +
           '<figure class="alt-chart reveal">' +
-            '<figcaption>Max altitude, against the other three trails</figcaption>' +
+            '<figcaption>Max altitude, against the other ' + otherLabel + ' trails</figcaption>' +
             '<ul>' + altRows + '</ul>' +
             '<p class="axis"><span>' + FLOOR.toLocaleString() + ' m</span><span>' + CEIL.toLocaleString() + ' m</span></p>' +
           '</figure>' +
@@ -1241,6 +1245,7 @@
   if(theme === 'verdant') buildVines();
   if(theme === 'bloom') buildGround();
   if(theme === 'nocturne') buildStars();
+  if(theme === 'alpenglow') buildSnow();
 
   /* --- verdant --- */
   function buildVines(){
@@ -1439,6 +1444,38 @@
 
     sky.innerHTML = html;
     document.body.appendChild(sky);
+  }
+
+  /* --- alpenglow (Kedarkantha): drifting high-altitude snow dust --- */
+  function buildSnow(){
+    var layer = document.createElement('div');
+    layer.className = 'snow';
+    layer.setAttribute('aria-hidden', 'true');
+
+    var seed = 2026;
+    function rnd(){
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    }
+
+    var count = LITE ? 10 : (window.innerWidth < 700 ? 16 : 26);
+    var html = '';
+    for(var i = 0; i < count; i++){
+      var size = 2.2 + rnd() * 3.0;
+      var gold = rnd() < 0.22;
+      var dur  = 15 + rnd() * 14;
+      var dx   = (-28 + rnd() * 72).toFixed(1);
+      html += '<span class="snow__mote' + (gold ? ' is-gold' : '') + '" style="' +
+        'left:' + (rnd() * 100).toFixed(2) + '%;' +
+        'width:' + size.toFixed(1) + 'px;height:' + size.toFixed(1) + 'px;' +
+        '--dur:' + dur.toFixed(1) + 's;' +
+        '--delay:-' + (rnd() * dur).toFixed(1) + 's;' +
+        '--dx:' + dx + 'px;' +
+        '--op:' + (0.35 + rnd() * 0.45).toFixed(2) + ';' +
+        '"></span>';
+    }
+    layer.innerHTML = html;
+    document.body.appendChild(layer);
   }
 
   /* ---------- lightbox ----------
