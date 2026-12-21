@@ -7,8 +7,11 @@
             (COLS × ROWS) cell framebuffer (~5k–12k cells, <0.6 ms/frame).
      Pass 2 converts that HDR cell buffer into native-DPR dual paper+ink ASCII
             with Gumbel-dithered perceptual glyph matching, 2D Sobel contour
-            slashes (/ and \), backlit feather vanes, and mirror-symmetric
-            horizontal line stripping in powers of 2 (2 → 4 → 8 → 16 [→ 32]).
+            slashes (/ and \), backlit feather vanes, and an organic Alpenglow
+            Mist Burn-Off transition: sunlit clouds clear from the pass outward
+            with a golden-lit evaporating rim, characters thin and lift gently
+            on thermals, and mountain ridges + the centered crow dissolve last
+            directly over the live MagicTrails hero.
 
    Lifecycle & safeguards:
      - Runs only when <head> bootstrap marks html.mt-intro-pending (skipped on
@@ -374,7 +377,7 @@
     '}'
   ].join('\n');
 
-  /* ── 4. Pass 2: Dual Paper+Ink ASCII + Symmetric 2->4->8->16[->32] Strip ── */
+  /* ── 4. Pass 2: Dual Paper+Ink ASCII + Alpenglow Mist Burn-Off Transition ── */
   var FS_ASCII = [
     'precision highp float;',
     'varying vec2 vUv;',
@@ -384,8 +387,8 @@
     'uniform float uAspect;',
     'uniform float uFov;',
     'uniform float uTime;',
-    'uniform float uWaveClock;',
-    'uniform float uTotalWaves;',
+    'uniform float uDissolve;',
+    'uniform vec2  uSunUv;',
     'uniform vec3  uBirdPos;',
     'uniform float uBirdScale;',
     'uniform float uBirdBank;',
@@ -400,6 +403,25 @@
     '  p = fract(p * vec2(127.1, 311.7));',
     '  p += dot(p, p + 19.19);',
     '  return fract(p.x * p.y);',
+    '}',
+
+    'float vnoise2(vec2 p) {',
+    '  vec2 i = floor(p);',
+    '  vec2 f = fract(p);',
+    '  f = f * f * (3.0 - 2.0 * f);',
+    '  return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),',
+    '             mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x), f.y);',
+    '}',
+
+    'float fbmCloud(vec2 p) {',
+    '  float s = 0.0, a = 0.56;',
+    '  mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);',
+    '  for (int i = 0; i < 3; i++) {',
+    '    s += vnoise2(p) * a;',
+    '    p = rot * p * 2.08 + vec2(4.1, 2.3);',
+    '    a *= 0.48;',
+    '  }',
+    '  return s;',
     '}',
 
     'vec4 sampleCell(vec2 cellIdx) {',
@@ -433,21 +455,8 @@
     '  return evalBirdShape(loc, uBirdFlap, uBirdBend, uBirdJitter, uHeadTilt);',
     '}',
 
-    'float symmetricRowWave(float rowIdx, float totalRows, float totalWaves) {',
-    '  float m = min(rowIdx, totalRows - 1.0 - rowIdx);',
-    '  float k = floor(m + 0.5) + 1.0;',
-    '  float tz = 0.0;',
-    '  float rem = k;',
-    '  for (int i = 0; i < 6; i++) {',
-    '    if (mod(rem, 2.0) < 0.5) {',
-    '      tz += 1.0;',
-    '      rem = floor(rem * 0.5 + 0.001);',
-    '    }',
-    '  }',
-    '  return clamp((totalWaves - 1.0) - tz, 0.0, totalWaves - 1.0);',
-    '}',
-
     'float sampleGlyph(float slot, vec2 localUv) {',
+    '  if (localUv.y < 0.0 || localUv.y > 1.0) return 0.0;',
     '  vec2 uv = vec2((slot + clamp(localUv.x, 0.02, 0.98)) / 32.0, 1.0 - clamp(localUv.y, 0.02, 0.98));',
     '  return texture2D(uAtlasTex, uv).r;',
     '}',
@@ -524,30 +533,51 @@
 
     '  float aP = 1.0;',
     '  float charKeep = 1.0;',
+    '  vec2 glyphLocal = local;',
 
-    '  if (uWaveClock > 0.001) {',
-    '    float myWave = symmetricRowWave(cell.y, uGrid.y, uTotalWaves);',
-    '    float waveProg = clamp((uWaveClock - myWave) / 0.85, 0.0, 1.0);',
-    '    float globalLighten = clamp(uWaveClock / uTotalWaves, 0.0, 1.0);',
-    '    aP = mix(1.0, 0.76, globalLighten * 0.65);',
+    '  if (uDissolve > 0.001) {',
+    '    /* Billowing wind-advected Himalayan mist field (smooth continuous pixel-space fBm, zero blocky grid) */',
+    '    vec2 windUv = vUv * vec2(max(1.2, uAspect * 1.45), 1.65) + vec2(-uTime * 0.26, -uTime * 0.09);',
+    '    float cloud = fbmCloud(windUv);',
+    '    float dSun = length((vUv - uSunUv) * vec2(min(uAspect, 1.75) * 0.54, 0.88));',
+    '    float skyFirst = (1.0 - vUv.y) * 0.22;',
 
-    '    if (waveProg > 0.001) {',
-    '      float distCenterX = abs(cellUv.x - 0.5) * 2.0;',
-    '      float colDelay = distCenterX * 0.52 + hash21(cell + 53.1) * 0.14;',
-    '      float p = smoothstep(colDelay, colDelay + 0.34, waveProg);',
+    '    /* Stage 1: Opaque paper burns off organically outward from the sunlit pass like parting mountain fog */',
+    '    float paperDelay = clamp(dSun * 0.44 + cloud * 0.42 + skyFirst, 0.0, 0.88);',
+    '    float pPaper = smoothstep(paperDelay * 0.62, paperDelay * 0.62 + 0.34, uDissolve);',
+    '    aP = 1.0 - smoothstep(0.0, 0.76, pPaper);',
 
-    '      aP *= (1.0 - smoothstep(0.0, 0.52, p));',
-    '      float stepDown = 1.0 - smoothstep(0.08, 0.90, p);',
-    '      if (glyphIdx < 21.0) {',
-    '        glyphIdx = floor(glyphIdx * stepDown);',
-    '      } else if (stepDown < 0.28) {',
-    '        glyphIdx = floor(stepDown * 12.0);',
-    '      }',
-    '      charKeep = 1.0 - smoothstep(0.42, 1.0, p);',
+    '    /* Warm golden alpenglow rim catching the thinning edge of the evaporating mist */',
+    '    float rimGlow = pow(sin(clamp(pPaper, 0.0, 1.0) * 3.14159), 1.4) * (1.0 - birdCov);',
+    '    vec3 alpenGold = vec3(1.0, 0.80, 0.45);',
+    '    ink = mix(ink, alpenGold, rimGlow * 0.78);',
+    '    paper = mix(paper, vec3(0.58, 0.40, 0.20), rimGlow * 0.26);',
+
+    '    /* Stage 2: Characters thin down the density ramp and lift gently on rising thermals;',
+    '       sharp mountain ridge contours and the centered flapping crow linger solo over the live hero! */',
+    '    float structureHold = (isContour ? 0.14 : 0.0) + smoothstep(0.14, 0.45, edge) * 0.09;',
+    '    float cellCloud = fbmCloud(cellUv * vec2(max(1.2, uAspect * 1.45), 1.65) + vec2(-uTime * 0.26, -uTime * 0.09));',
+    '    float charDelay = clamp(dSun * 0.38 + cellCloud * 0.38 + skyFirst * 0.75 + structureHold, 0.0, 0.90);',
+    '    /* Keep the centered crow hovering briefly solo over the unveiled hero before scattering into mist */',
+    '    charDelay = mix(charDelay, max(charDelay, 0.64), smoothstep(0.12, 0.55, birdCov));',
+    '    aP = mix(aP, 1.0 - smoothstep(0.46, 0.82, uDissolve), smoothstep(0.25, 0.75, birdCov));',
+    '    float pChar = smoothstep(charDelay * 0.56, charDelay * 0.56 + 0.42, uDissolve);',
+
+    '    float stepDown = 1.0 - smoothstep(0.04, 0.92, pChar);',
+    '    if (glyphIdx < 21.0) {',
+    '      glyphIdx = floor(glyphIdx * stepDown);',
+    '    } else if (stepDown < 0.30) {',
+    '      glyphIdx = floor(stepDown * 12.0);',
     '    }',
+
+    '    /* Subtle upward thermal drift as thinning glyphs evaporate into vapor */',
+    '    glyphLocal.y -= smoothstep(0.10, 1.0, pChar) * 0.28;',
+
+    '    float dropJitter = smoothstep(0.0, 0.20, stepDown - hash21(cell + 91.7) * 0.18);',
+    '    charKeep = (1.0 - smoothstep(0.50, 1.0, pChar)) * dropJitter;',
     '  }',
 
-    '  float gMask = glyphIdx < 0.5 ? 0.0 : sampleGlyph(glyphIdx, local);',
+    '  float gMask = glyphIdx < 0.5 ? 0.0 : sampleGlyph(glyphIdx, glyphLocal);',
     '  float aI = gMask * charKeep;',
 
     '  float outA = aI + aP * (1.0 - aI);',
@@ -610,8 +640,8 @@
     uAspect: gl.getUniformLocation(progAscii, 'uAspect'),
     uFov: gl.getUniformLocation(progAscii, 'uFov'),
     uTime: gl.getUniformLocation(progAscii, 'uTime'),
-    uWaveClock: gl.getUniformLocation(progAscii, 'uWaveClock'),
-    uTotalWaves: gl.getUniformLocation(progAscii, 'uTotalWaves'),
+    uDissolve: gl.getUniformLocation(progAscii, 'uDissolve'),
+    uSunUv: gl.getUniformLocation(progAscii, 'uSunUv'),
     uBirdPos: gl.getUniformLocation(progAscii, 'uBirdPos'),
     uBirdScale: gl.getUniformLocation(progAscii, 'uBirdScale'),
     uBirdBank: gl.getUniformLocation(progAscii, 'uBirdBank'),
@@ -624,10 +654,9 @@
   var fbo = gl.createFramebuffer();
   var sceneTex = gl.createTexture();
 
-  var W = 0, H = 0, DPR = 1, COLS = 150, ROWS = 30, TOTAL_WAVES = 4;
-  var STRIP_START = 0.90;
-  var WAVE_DUR = 0.46;
-  var TOTAL_DUR = 2.86;
+  var W = 0, H = 0, DPR = 1, COLS = 150, ROWS = 48;
+  var DISSOLVE_START = 0.92;
+  var TOTAL_DUR = 2.85;
 
   function resize() {
     W = Math.max(240, window.innerWidth || docEl.clientWidth || 360);
@@ -636,12 +665,8 @@
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
 
-    /* Exact dyadic row count: 30 = 2+4+8+16, or 62 = 2+4+8+16+32 on tall viewports */
-    TOTAL_WAVES = (H >= 560 && !LITE) ? 5 : 4;
-    ROWS = TOTAL_WAVES === 5 ? 62 : 30;
-    WAVE_DUR = TOTAL_WAVES === 5 ? 0.38 : 0.46;
-    TOTAL_DUR = STRIP_START + TOTAL_WAVES * WAVE_DUR + 0.14;
-
+    var targetCh = LITE ? 17 : (W < 560 ? 13 : 14);
+    ROWS = Math.max(28, Math.min(68, Math.round(H / targetCh)));
     var ch = H / ROWS;
     var cw = ch * (LITE ? 0.68 : 0.50);
     COLS = Math.max(48, Math.min(220, Math.round(W / cw)));
@@ -746,14 +771,14 @@
 
   function render(t) {
     var aspect = W / H;
-    var waveClock = clamp((t - STRIP_START) / WAVE_DUR, 0.0, TOTAL_WAVES + 0.3);
+    var dissolve = smooth((t - DISSOLVE_START) / (TOTAL_DUR - DISSOLVE_START));
 
-    /* Release scroll & pointer pass-through and launch hero headline mid-strip */
-    if (!heroDispatched && waveClock > TOTAL_WAVES * 0.46) {
+    /* Launch hero headline right as the sunlit sky aperture clears, and free scroll/clicks immediately after */
+    if (!heroDispatched && dissolve > 0.32) {
       heroDispatched = true;
       dispatchReveal();
     }
-    if (!passing && waveClock > TOTAL_WAVES * 0.52) {
+    if (!passing && dissolve > 0.42) {
       passing = true;
       root.classList.add('is-passing');
       docEl.classList.add('mt-intro-free');
@@ -792,7 +817,7 @@
     gl.uniform1f(uS.uHeadTilt, bird.headTilt);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
-    /* Pass 2: Native-DPR ASCII + Symmetric 2->4->8->16[->32] Horizontal Line Stripping */
+    /* Pass 2: Native-DPR ASCII + Alpenglow Mist Burn-Off */
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 0);
@@ -813,8 +838,8 @@
     gl.uniform1f(uA.uAspect, aspect);
     gl.uniform1f(uA.uFov, fov);
     gl.uniform1f(uA.uTime, t);
-    gl.uniform1f(uA.uWaveClock, waveClock);
-    gl.uniform1f(uA.uTotalWaves, TOTAL_WAVES);
+    gl.uniform1f(uA.uDissolve, dissolve);
+    gl.uniform2f(uA.uSunUv, portrait ? 0.50 : 0.53, 0.58);
     gl.uniform3f(uA.uBirdPos, bird.x, bird.y, bird.z);
     gl.uniform1f(uA.uBirdScale, birdScale);
     gl.uniform1f(uA.uBirdBank, bird.bank);
@@ -834,7 +859,7 @@
       elevEl.textContent = Math.round(3000 + smooth(t / 1.5) * 2029).toLocaleString();
     }
     if (hudEl) {
-      hudEl.style.opacity = String((1 - smooth(waveClock / (TOTAL_WAVES * 0.80))).toFixed(3));
+      hudEl.style.opacity = String((1 - smooth(dissolve * 1.45)).toFixed(3));
     }
   }
 
@@ -868,7 +893,7 @@
   function skip() {
     if (finished || skipping) return;
     skipping = true;
-    if (elapsed < STRIP_START) elapsed = STRIP_START;
+    if (elapsed < DISSOLVE_START) elapsed = DISSOLVE_START;
   }
 
   function onKey(e) {
