@@ -397,7 +397,7 @@
         heroTitle.classList.add('in');
       };
       window.addEventListener('mt:intro-reveal', showHero, { once: true });
-      setTimeout(showHero, 3200);
+      setTimeout(showHero, 5400);
     } else {
       requestAnimationFrame(function(){ setTimeout(function(){ heroTitle.classList.add('in'); },120); });
     }
