@@ -13,18 +13,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..900&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="preload" as="image" href="hero.webp" imagesrcset="img/hero-480.webp 480w, img/hero-960.webp 960w, img/hero-1440.webp 1440w, hero.webp 1920w" imagesizes="100vw" fetchpriority="high" />
+  <link rel="preload" as="image" href="img/hero-960.webp" imagesrcset="img/hero-480.webp 480w, img/hero-960.webp 960w, img/hero-1440.webp 1440w" imagesizes="100vw" fetchpriority="high" />
   <link rel="stylesheet" href="styles.css" />
   <script>
     /* Intro bootstrap: decide before first paint so a fresh visit never flashes
-       the hero ahead of the opaque ASCII dawn curtain. Pass ?intro=1 to replay. */
+       the hero ahead of the Film-Gate preloader. Pass ?intro=1 to replay. */
     (function(){
       try{
         var force = /[?&]intro=1(?:&|$)/.test(location.search);
         var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
         var seen = !force && sessionStorage.getItem('mt_intro_seen') === '1';
         var deepHash = !force && /^#(treks|about|contact)$/i.test(location.hash);
-        if(!reduced && !seen && !deepHash) document.documentElement.classList.add('mt-intro-pending');
+        var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        var slowNet = !force && !!(conn && (conn.saveData || /^(slow-)?2g$/.test(conn.effectiveType || '')));
+        if(!reduced && !seen && !deepHash && !slowNet) document.documentElement.classList.add('mt-intro-pending');
       }catch(e){}
     })();
   </script>
@@ -33,44 +35,18 @@
 <body>
 
   <div class="mt-intro" id="mt-intro" aria-hidden="true">
-    <div class="mt-intro__glow"></div>
-    <div class="mt-intro__mist"></div>
-
-    <div class="mt-intro__center">
-      <svg class="mt-intro__ridge" viewBox="0 0 560 116" focusable="false">
-        <defs>
-          <radialGradient id="mt-sun-grad" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#d99442" stop-opacity="0.46"/>
-            <stop offset="68%" stop-color="#d99442" stop-opacity="0.16"/>
-            <stop offset="100%" stop-color="#d99442" stop-opacity="0"/>
-          </radialGradient>
-          <linearGradient id="mt-fill-grad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#f4ecdd" stop-opacity="0.96"/>
-            <stop offset="100%" stop-color="#f4ecdd" stop-opacity="0"/>
-          </linearGradient>
-        </defs>
-        <circle class="mt-intro__sun" cx="358" cy="36" r="24" fill="url(#mt-sun-grad)"/>
-        <path class="mt-intro__far" pathLength="1"
-          d="M 54,98 C 102,94 140,68 182,42 C 204,28 218,38 242,48 C 274,34 300,14 324,10 C 344,12 368,38 398,48 C 424,36 444,32 468,54 C 488,72 504,90 524,98"/>
-        <path class="mt-intro__mask"
-          d="M 18,100 C 74,98 118,82 162,56 C 184,42 198,46 218,56 C 248,38 272,14 290,14 C 308,14 334,44 360,58 C 384,46 402,38 424,52 C 454,70 492,94 544,100 L 544,116 L 18,116 Z"
-          fill="url(#mt-fill-grad)"/>
-        <path class="mt-intro__main" pathLength="1"
-          d="M 18,100 C 74,98 118,82 162,56 C 184,42 198,46 218,56 C 248,38 272,14 290,14 C 308,14 334,44 360,58 C 384,46 402,38 424,52 C 454,70 492,94 544,100"/>
-        <path class="mt-intro__near" pathLength="1"
-          d="M 76,105 C 154,100 220,88 292,95 C 362,102 426,86 492,104"/>
-      </svg>
-
-      <span class="mt-intro__mark">▲</span>
-      <div class="mt-intro__word-mask">
-        <span class="mt-intro__word">MagicTrails</span>
-      </div>
-      <p class="mt-intro__kicker">Himalaya · India</p>
+    <div class="mt-intro__gate">
+      <img class="mt-intro__slide" src="img/chandrashila-tungnath/back-480.webp" alt="" loading="eager" fetchpriority="high" />
+      <img class="mt-intro__slide" src="img/buran-ghati/back-480.webp" alt="" loading="eager" decoding="async" />
+      <img class="mt-intro__slide" src="img/roopkund-trek/back-480.webp" alt="" loading="eager" decoding="async" />
+      <img class="mt-intro__slide mt-intro__slide--kuari" src="img/kuari-pass-trek/back-480.webp" alt="" loading="eager" decoding="async" />
+      <img class="mt-intro__hero" src="img/hero-960.webp" srcset="img/hero-480.webp 480w, img/hero-960.webp 960w, img/hero-1440.webp 1440w" sizes="100vw" alt="" loading="eager" fetchpriority="high" />
+      <div class="mt-intro__veil"></div>
     </div>
-
-    <div class="mt-intro__foot">
-      <div class="mt-intro__thread"><i></i></div>
-      <span class="mt-intro__coord">30° 29′ N · 79° 13′ E</span>
+    <div class="mt-intro__line"><i class="mt-intro__fill"></i></div>
+    <div class="mt-intro__meta">
+      <span class="mt-intro__brand"><i>▲</i>MagicTrails</span>
+      <span class="mt-intro__status"><span data-intro-idx>01</span> · <strong data-intro-name>Chopta Tungnath</strong></span>
     </div>
   </div>
 
