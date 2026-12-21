@@ -48,6 +48,7 @@
       toggle.setAttribute('aria-label', 'Close menu');
       document.documentElement.style.overflow = 'hidden';
       document.addEventListener('keydown', onKey);
+      MT.kick();
     }
 
     function close(){
@@ -56,6 +57,7 @@
       toggle.setAttribute('aria-label', 'Open menu');
       document.documentElement.style.overflow = '';
       document.removeEventListener('keydown', onKey);
+      MT.kick();
       var done = function(){ sheet.hidden = true; };
       if(REDUCED_Q.matches) done();
       else setTimeout(done, 320);
@@ -451,15 +453,28 @@
   /* A rect taken inside the frame would land after the parallax has written
      its transforms, forcing a second layout pass every frame — so the page is
      measured when it actually changes size instead. */
-  var sliderTop = 0, sliderBot = 0;
+  var heroTop = 0, heroBot = 0, sliderTop = 0, sliderBot = 0, storyTop = 0, storyBot = 0;
+  var hero   = document.querySelector('.hero');
   var slider = document.querySelector('.cine-slider');
+  var story  = document.querySelector('.story');
 
   function measurePage(){
+    var y = window.pageYOffset;
+    if(hero){
+      var hr = hero.getBoundingClientRect();
+      heroTop = hr.top + y;
+      heroBot = hr.bottom + y;
+    }
     if(slider){
       /* Page-space bounds, so the header check below needs no rect of its own. */
       var r = slider.getBoundingClientRect();
-      sliderTop = r.top + window.pageYOffset;
-      sliderBot = r.bottom + window.pageYOffset;
+      sliderTop = r.top + y;
+      sliderBot = r.bottom + y;
+    }
+    if(story){
+      var sr = story.getBoundingClientRect();
+      storyTop = sr.top + y;
+      storyBot = sr.bottom + y;
     }
   }
   measurePage();
@@ -476,10 +491,11 @@
   onMQ(REDUCED_Q, function(){ clearParallax(); MT.kick(); });
   if(parallaxOff()) clearParallax();
 
-  /* ========== STICKY HEADER + SLIDER-AWARE DARK MODE ========== */
+  /* ========== STICKY HEADER + SECTION-AWARE DARK GLASS ========== */
   var header = document.querySelector('.site-header');
+  var navToggle = document.getElementById('nav-toggle');
   if(header){
-    var wasScrolled = null, wasOver = null;
+    var wasScrolled = null, wasOver = header.classList.contains('over-slider');
     function updateHeader(y){
       /* classList.toggle writes unconditionally, which invalidates style for
          the header's subtree on every frame of every scroll. Both flags change
@@ -487,8 +503,16 @@
       var scrolled = y > 40;
       if(scrolled !== wasScrolled){ header.classList.toggle('scrolled', scrolled); wasScrolled = scrolled; }
 
-      /* The dark treatment only makes sense over the fullscreen desktop slider. */
-      var over = !!slider && !isMobile() && (sliderTop - y) < 60 && (sliderBot - y) > 60;
+      /* Match the dark frosted glass over every full-bleed dark photo band
+         (hero, desktop slider, story) and switch back to cream over light sections
+         or whenever the light mobile menu drawer is open. */
+      var probe = y + 36;
+      var menuOpen = !!(navToggle && navToggle.getAttribute('aria-expanded') === 'true');
+      var over = !menuOpen && (
+        (!!hero   && probe >= heroTop   && probe < heroBot) ||
+        (!!slider && !isMobile() && probe >= sliderTop && probe < sliderBot) ||
+        (!!story  && probe >= storyTop  && probe < storyBot)
+      );
       if(over !== wasOver){ header.classList.toggle('over-slider', over); wasOver = over; }
     }
     MT.onScroll(updateHeader);
