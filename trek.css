@@ -6,7 +6,7 @@
      verdant    beige-green, with leaf vines that grow as you scroll
      bloom      fixed photographic ground behind soft beige reading panels
      nocturne   night sky with a drifting starfield
-     alpenglow  crisp glacier-snow ground warmed by dawn gold, with snow dust
+     alpenglow  the hero photograph itself as the ground, behind frosted panels
    They share every component below — type scale, hairline rules, ledger,
    gallery, frames, rail — and diverge only in ground, hero shape, density
    and ambience. The theme comes from data.js and lands on <html data-theme>.
@@ -23,6 +23,8 @@
   --wrap:1180px;
   --measure:68ch;
   --rule:1px solid var(--line);
+  /* What the header measures at the top of the page; 68px on a phone, below. */
+  --header-h:78.3px;
   /* Paper tooth. One data-URI, no request, ~0.4KB. */
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
@@ -118,49 +120,140 @@ html[data-theme="nocturne"] ::selection{background:var(--accent);color:#0b1020}
 html[data-theme="verdant"] ::selection,
 html[data-theme="bloom"] ::selection{background:var(--accent);color:#fff}
 
-/* ---- alpenglow: glacier snow kissed by winter sunrise gold (Kedarkantha).
-   Cool alpine-slate ink clears WCAG AA cleanly over snow white, while warm
-   alpenglow copper accents echo the summit dawn and orange snow-camp tents. ---- */
+/* ---- alpenglow: the page is laid over its own hero photograph (Kedarkantha).
+   Ink is the navy of that sky taken down until it reads; the accent is the
+   copper of first light on the snow. The photograph, and the panels the
+   reading sits on, are in the GROUND section further down, after bloom's.
+
+   Hairlines are translucent navy rather than a mixed grey, because the glass
+   they are drawn on changes colour as the page moves over the sunrise. ---- */
 html[data-theme="alpenglow"]{
-  --bg:#eef2f7;
-  --bg-2:#e2e9f2;
-  --surface:#f9fbfd;
-  --ink:#1a2433;
-  --ink-soft:#3d4d61;
-  --muted:#55657a;         /* 5.3:1 on --bg, 5.9:1 on --surface */
-  --line:#cfd9e4;
-  --accent:#c96a34;
-  --accent-deep:#9c4a1d;   /* 5.6:1 on --bg */
-  --shadow-sm:0 6px 18px -10px rgba(24,36,54,.24);
-  --shadow-md:0 22px 44px -22px rgba(24,36,54,.30);
-  --shadow-lg:0 40px 80px -34px rgba(24,36,54,.38);
+  --wrap:1120px;
+  --gutter:clamp(16px,6vw,96px);
+  --gap:clamp(30px,4.6vw,66px);
+  --panel-r:clamp(20px,2.4vw,30px);
+  --panel-p:clamp(22px,3.8vw,54px);
+  --glass:linear-gradient(180deg, rgba(251,253,255,.90), rgba(246,250,255,.84));
+  --bg:#edf2f9;
+  --bg-2:#dde7f3;
+  --surface:#fafcfe;
+  --ink:#14213a;
+  --ink-soft:#33435c;
+  --muted:#4a5a72;
+  --line:rgba(34,62,104,.18);
+  --accent:#bb5620;        /* 4.7:1 under white, for the buttons */
+  --accent-deep:#93400f;
+  --shadow-sm:0 8px 22px -14px rgba(16,34,66,.42);
+  --shadow-md:0 24px 46px -26px rgba(16,34,66,.48);
+  --shadow-lg:0 40px 80px -34px rgba(16,34,66,.54);
 }
+/* What there is before the scripts have run: the same evening sky the hero is
+   about to put there, sampled off it, so the title and then the photograph
+   arrive into a picture instead of replacing one. The flat colour is the top of
+   that sky, for a phone pulling the page down past its edge. */
 html[data-theme="alpenglow"] body{
-  background-color:var(--bg);
-  background-image:linear-gradient(180deg, #faf1ea 0%, #f1f4f9 24%, var(--bg) 56%, var(--bg-2) 100%);
-}
-html[data-theme="alpenglow"] .site-header{
-  background:rgba(249,251,253,.84);
-  box-shadow:0 1px 0 rgba(26,36,51,.07)}
-html[data-theme="alpenglow"] body::after{opacity:.10}
+  background:#2a4e6e linear-gradient(180deg,
+    #2a4e6e 0%, #30567a 13%, #3e6686 34%, #4e7491 40%, #61879b 46%, #7b98a7 50%,
+    #98afb4 54%, #b5c3bc 58%, #ced1bb 62%, #d1c6aa 66%, #c0b3a3 70%, #9e9ba6 76%,
+    #9c9bab 100%) 0 0/100% 100vh no-repeat}
+html[data-theme="alpenglow"] .loading{
+  min-height:100svh;align-items:flex-start;padding-top:30svh;
+  color:rgba(255,250,241,.86)}
+/* Georgia, which stands in until Fraunces arrives and for good where it cannot,
+   is a third wider - enough to run this title off the side of a phone. Drawn at
+   this size it takes up about the same room. */
+@font-face{
+  font-family:'Fraunces Stand-in';font-weight:600;size-adjust:84%;
+  src:local('Georgia Bold'),local('Georgia-Bold'),local('Noto Serif Bold'),local('NotoSerif-Bold')}
 html[data-theme="alpenglow"] ::selection{background:var(--accent);color:#fff}
+
+/* The header belongs to the picture until there is something to read: clear
+   over the sky, tinted once the title starts to pass beneath it, and light
+   glass from the first panel down. */
+html[data-theme="alpenglow"] .site-header{
+  background:rgba(248,251,254,.88);
+  -webkit-backdrop-filter:blur(14px) saturate(1.25);
+  backdrop-filter:blur(14px) saturate(1.25);
+  box-shadow:0 1px 0 rgba(20,33,58,.09)}
+html[data-theme="alpenglow"] .site-header.over-slider{
+  background:rgba(16,46,78,0);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:none}
+html[data-theme="alpenglow"] .site-header.over-slider.scrolled{
+  background:rgba(20,52,86,.50);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+html[data-theme="alpenglow"] .site-header.over-slider .brand-mark{color:#ffc98a}
+html[data-theme="alpenglow"] .site-header.over-slider .site-nav a{color:rgba(255,250,241,.92)}
+html[data-theme="alpenglow"] .site-header.over-slider .nav-cta{
+  border-color:rgba(255,247,234,.55);color:#fff7ea}
+
+/* ---- alpenglow hero ----
+   The other heroes set their title across the foot of the photograph, where
+   those photographs are dark and quiet. This one keeps everything it has down
+   there - the sun, the ridge, the people watching it - and leaves the top half
+   as open sky. So the title goes up into the sky, larger, and nothing is
+   printed over the sunrise. */
 html[data-theme="alpenglow"] .hero-full{
-  box-shadow:0 22px 48px -30px rgba(18,30,48,.55)}
-html[data-theme="alpenglow"] .hero-full .plate img{object-position:center 68%}
-@media(max-width:900px){
-  html[data-theme="alpenglow"] .hero-full .plate img{object-position:36% 68%}
-  html[data-theme="alpenglow"] .hero-full__inner{padding-bottom:clamp(124px,17vh,164px)}
-}
-html[data-theme="alpenglow"] .hero-full .plate__veil{
+  align-items:flex-start;overflow:visible;box-shadow:none}
+html[data-theme="alpenglow"] .hero-full::after{display:none}
+/* The dark over the sky belongs to the title, not to the photograph: it runs
+   from the top of the page to the last line of the text, wherever that falls
+   on this screen, and then lets go before the horizon. So the words are always
+   on something they can be read against, the sunrise is always as it was
+   taken, and the dark lifts off the sky as the page is scrolled. --shade is
+   how much of it the last line gets: enough for AA at the size it is set. */
+html[data-theme="alpenglow"] .hero-full__inner{
+  --shade:.44;--fall:22svh;
+  max-width:none;
+  padding:clamp(104px,18.5svh,200px) max(var(--gutter), (100% - var(--wrap)) / 2) var(--fall);
   background:linear-gradient(180deg,
-    rgba(14,22,36,.42) 0%,
-    rgba(14,22,36,.12) 26%,
-    rgba(14,22,36,.06) 44%,
-    rgba(14,22,36,.44) 72%,
-    rgba(14,22,36,.72) 90%,
-    rgba(14,22,36,.82) 100%)}
-html[data-theme="alpenglow"] .band{
-  background:linear-gradient(135deg, rgba(249,251,253,.92) 0%, rgba(250,240,231,.72) 100%)}
+    rgba(6,32,62,.60) 0,
+    rgba(6,32,62,var(--shade)) calc(100% - var(--fall)),
+    rgba(6,32,62,calc(var(--shade) * .60)) calc(100% - var(--fall) * .66),
+    rgba(6,32,62,calc(var(--shade) * .20)) calc(100% - var(--fall) * .32),
+    rgba(6,32,62,0) 100%)}
+html[data-theme="alpenglow"] .hero-full .display{
+  font-family:'Fraunces','Fraunces Stand-in',Georgia,serif;
+  font-size:min(10.4vw,18.5svh,9.6rem);line-height:.92;margin-top:14px;
+  letter-spacing:-.035em;color:#fffaf1;
+  text-shadow:0 2px 40px rgba(8,34,62,.28)}
+html[data-theme="alpenglow"] .hero-full .eyebrow{color:rgba(255,250,241,.94)}
+html[data-theme="alpenglow"] .hero-full .eyebrow .n{color:#ffd9a3}
+html[data-theme="alpenglow"] .hero-full .tagline{
+  color:#fffaf1;margin-top:clamp(16px,2.4svh,26px);max-width:50ch;text-wrap:balance;
+  text-shadow:0 1px 20px rgba(8,34,62,.42)}
+/* The booking bar stands over the foot of the screen below this width, and the
+   tagline is under 24px, which asks more of what is behind it. */
+@media(max-width:1099px){
+  html[data-theme="alpenglow"] .hero-full__inner{--shade:.53}
+  html[data-theme="alpenglow"] .scroll-cue{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:900px){
+  html[data-theme="alpenglow"]{
+    --gutter:clamp(14px,4.5vw,26px);
+    --gap:clamp(26px,7vw,44px)}
+  html[data-theme="alpenglow"] .hero-full__inner{
+    --fall:30svh;               /* more sky between the text and the sun */
+    padding:calc(clamp(92px,14svh,132px) + env(safe-area-inset-top,0px)) clamp(20px,5vw,64px) var(--fall)}
+  html[data-theme="alpenglow"] .hero-full .display{font-size:min(15.4vw,13svh,7rem)}
+}
+/* A phone on its side: the sun is barely halfway down the screen, so the title
+   is set tight under the header to stay clear of it. */
+@media(max-width:900px) and (max-height:480px){
+  html[data-theme="alpenglow"] .hero-full__inner{
+    --shade:.58;--fall:22svh;padding-top:calc(72px + env(safe-area-inset-top,0px))}
+  html[data-theme="alpenglow"] .hero-full .display{margin-top:8px}
+  html[data-theme="alpenglow"] .hero-full .tagline{margin-top:10px}
+}
+/* The line over the title has to hold on the smallest phones, or it breaks at
+   a dash and leaves it pointing at nothing. */
+@media(max-width:374px){
+  html[data-theme="alpenglow"] .hero-full .eyebrow{gap:8px;letter-spacing:.13em}
+  html[data-theme="alpenglow"] .hero-full .eyebrow .sep{width:12px}
+}
+@media(max-width:340px){
+  html[data-theme="alpenglow"]{--panel-p:16px}
+}
 
 /* ---- the ground on narrow screens ----
    styles.css moves the homepage's warm ground onto a fixed body::before below
@@ -194,7 +287,23 @@ html[data-theme="verdant"] body::after{opacity:.14}
    multiplying layer has to re-blend the whole viewport as the page moves under
    it. It spends this slot on the veil over its photograph instead — see the
    GROUND section below. */
-#trek-root,.site-header,.site-footer,.bookbar{position:relative;z-index:1}
+/* The header stays out of this list. styles.css already fixes it to the screen
+   above everything here, and naming it once undid both: it scrolled away with
+   the page, and on a phone the open menu covered its own close button. */
+#trek-root,.site-footer,.bookbar{position:relative;z-index:1}
+
+/* ---- the header over an opening photograph ----
+   The homepage's dark glass, until the photograph has gone by. It is a little
+   deeper than the homepage's because that hero has an even shade laid over it,
+   where these send bright cloud and snow up underneath. */
+.site-header.over-slider{background:rgba(9,13,9,.52)}
+.site-header.over-slider .site-nav a{color:rgba(255,247,234,.92)}
+html[data-theme="verdant"] .site-header.over-slider .brand-mark,
+html[data-theme="bloom"] .site-header.over-slider .brand-mark{color:#a9c98a}
+
+/* Tabbing backwards brings a link in at the top of the screen, which is where
+   the header is. */
+html{scroll-padding-top:calc(var(--header-h) + 14px + env(safe-area-inset-top,0px))}
 
 .loading{min-height:60svh;display:flex;align-items:center;justify-content:center;
   color:var(--muted);letter-spacing:.2em;text-transform:uppercase;font-size:.8rem}
@@ -235,7 +344,7 @@ html[data-theme="verdant"] body::after{opacity:.14}
 
 /* ═══ hero — journal ══════════════════════════════════════════════════════ */
 
-.hero-journal{padding:calc(96px + env(safe-area-inset-top,0px)) var(--gutter) 0}
+.hero-journal{padding:calc(var(--header-h) + 96px + env(safe-area-inset-top,0px)) var(--gutter) 0}
 .hero-journal .masthead{max-width:var(--wrap);margin:0 auto;padding-bottom:clamp(28px,4vw,48px)}
 .hero-journal .display{margin:clamp(18px,3vw,28px) 0 0;color:var(--ink)}
 .hero-journal .tagline{margin-top:18px}
@@ -326,7 +435,9 @@ html[data-theme="verdant"] body::after{opacity:.14}
 /* --- altitude, plotted against the other three trails --- */
 .alt-chart ul{list-style:none;display:grid;gap:14px}
 .alt-row{
-  display:grid;grid-template-columns:minmax(88px,.9fr) minmax(60px,2.4fr) auto;
+  /* 118px is "Chopta Tungnath", the longest of them, in the bold it is set in
+     on its own page. On the narrowest phones the bar gives way, not the name. */
+  display:grid;grid-template-columns:minmax(118px,.9fr) minmax(44px,2.4fr) auto;
   gap:clamp(10px,2vw,18px);align-items:center;
   color:var(--ink-soft);font-size:.86rem}
 .alt-name{
@@ -398,7 +509,8 @@ html[data-theme="journal"] .prose .intro::first-letter{
   padding:.04em .1em 0 0;color:var(--accent)}
 html[data-theme="verdant"] .prose .intro::first-letter,
 html[data-theme="bloom"] .prose .intro::first-letter,
-html[data-theme="nocturne"] .prose .intro::first-letter{
+html[data-theme="nocturne"] .prose .intro::first-letter,
+html[data-theme="alpenglow"] .prose .intro::first-letter{
   float:left;font-family:'Fraunces',Georgia,serif;font-weight:600;
   font-size:4.1em;line-height:.78;
   padding:.04em .1em 0 0;color:var(--accent-deep)}
@@ -455,6 +567,20 @@ html[data-theme="nocturne"] .prose .intro::first-letter{
   margin-top:9px;
   font-size:.62rem;letter-spacing:.22em;color:var(--muted);
   font-variant-numeric:tabular-nums;pointer-events:none}
+
+/* A photograph with a title in data.js says what it is; the rest keep their
+   number and nothing else. */
+.shot.is-titled figcaption{
+  display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:baseline;
+  margin-top:14px;letter-spacing:0}
+.shot.is-titled .n{
+  font-size:.62rem;letter-spacing:.22em;color:var(--accent-deep)}
+.shot__title{
+  font-family:'Fraunces',Georgia,serif;font-size:1.06rem;line-height:1.25;
+  letter-spacing:-.01em;color:var(--ink);text-wrap:balance}
+.shot__sub{
+  grid-column:2;margin-top:4px;
+  font-size:.82rem;line-height:1.5;color:var(--ink-soft);text-wrap:pretty}
 
 .gallery__lead{margin-bottom:14px}
 .gallery__lead .shot__btn img{aspect-ratio:16/10}
@@ -579,9 +705,11 @@ html[data-theme="nocturne"] .band{background:var(--bg-2)}
 /* ═══ responsive trims ════════════════════════════════════════════════════ */
 
 @media(max-width:900px){
-  .hero-journal{padding-top:calc(88px + env(safe-area-inset-top,0px))}
+  :root{--header-h:68px}
+  .hero-journal{padding-top:calc(var(--header-h) + 88px + env(safe-area-inset-top,0px))}
   .hero-journal .plate{padding:7px}
-  .hero-full__inner{padding-bottom:clamp(56px,10vh,92px)}
+  /* Clear of the booking bar, which stands on the foot of the photograph. */
+  .hero-full__inner{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
   .facts .row{grid-template-columns:1fr;gap:4px;padding:14px 0}
   .facts dt{padding-top:0}
   .chapter p{font-size:1rem}
@@ -789,23 +917,19 @@ html.is-lite .sky__star{animation:none;opacity:var(--max,.7)}
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   AMBIENCE — alpenglow snow dust & dawn wash (Kedarkantha)
-   Fixed, GPU-only transform drift — soft high-altitude frost motes plus a
-   faint sunrise glow along the upper horizon.
+   AMBIENCE — alpenglow frost (Kedarkantha)
+   Ice crystals turning in the first light, between the photograph and the
+   page. Transform and opacity only, so they stay on the compositor.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .snow{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.snow::before{
-  content:'';position:absolute;inset:0 0 auto 0;height:42vh;
-  background:radial-gradient(80% 100% at 72% 0%, rgba(242,169,115,.16) 0%, rgba(235,190,152,.06) 48%, transparent 78%)}
 .snow__mote{
   position:absolute;top:-12px;border-radius:50%;
-  background:radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(196,214,234,.55) 65%, transparent 100%);
-  box-shadow:0 0 6px rgba(130,162,196,.22);
+  background:radial-gradient(circle, #fff 0%, rgba(255,255,255,.62) 45%, rgba(255,255,255,0) 100%);
   opacity:0;
   animation:mtSnowFall var(--dur,18s) linear var(--delay,0s) infinite}
 .snow__mote.is-gold{
-  background:radial-gradient(circle, rgba(255,232,204,.95) 0%, rgba(217,134,82,.42) 70%, transparent 100%)}
+  background:radial-gradient(circle, #fff6e2 0%, rgba(255,214,150,.66) 45%, rgba(255,196,120,0) 100%)}
 @keyframes mtSnowFall{
   0%   {opacity:0;transform:translate3d(0,0,0)}
   12%  {opacity:var(--op,.55)}
@@ -967,6 +1091,172 @@ html[data-theme="bloom"] .rail__card{--line:#e3d8bd}
      rather than per section, so every panel lines up. */
   html[data-theme="bloom"]{--gutter:clamp(14px,4.5vw,26px)}
 }
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   GROUND — alpenglow (Kedarkantha): the hero, carried down the page
+
+   Roopkund's ground is a second photograph that begins where the hero stops.
+   Here there is no stop: the hero IS the ground. One fixed layer holds the
+   photograph and, registered underneath it, the same frame out of focus -
+   buildDawn() in trek.js fades the first off the second as the reading comes
+   up over them. See build_ground() in tools/build-images.py for the plates.
+
+   Everything is measured from one number, the width the photograph has to be
+   to cover the screen, plus a little over so there is somewhere to drift. The
+   soft plate is half a photograph taller, with snow painted on below the foot
+   of the frame, and that is the only part of it the drift ever adds.
+
+   lvh for the reason given above bloom's ground: it is the one viewport height
+   a phone's toolbar cannot change.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.dawn{
+  --lvh:1vh;
+  --dw:max(100vw, calc(108 * var(--lvh) * 1.5238));      /* 1280 x 840 */
+  --dh:calc(var(--dw) / 1.5238);
+  --dy:calc((100 * var(--lvh) - var(--dh)) * .6);
+  position:fixed;z-index:0;pointer-events:none;
+  /* Cropped about the sun, which is a third of the way across the frame, so
+     that a phone's narrow slice of it still has the sunrise in. */
+  left:calc((100vw - var(--dw)) * .36);top:var(--dy);
+  width:var(--dw);height:calc(var(--dh) * 1.5);
+  will-change:transform;
+  /* The plate's own colours, row by row, for the moment before it lands. */
+  background:linear-gradient(180deg,
+    #5c90b3 0%, #7aaed0 24%, #8ebcd5 30%, #d0dcd0 39%, #dcdec5 41%,
+    #d1c0a1 45%, #a59fa6 48%, #9696a7 52%, #b4b4c2 68%, #bebfcd 74%, #d4d7e3 100%)}
+@supports(height:1lvh){ .dawn{--lvh:1lvh} }
+
+.dawn__soft{position:absolute;inset:0;background-size:100% 100%}
+.dawn__crisp{
+  position:absolute;left:0;right:0;top:0;height:var(--dh);
+  will-change:opacity}
+.dawn__crisp img{
+  display:block;width:100%;height:100%;object-fit:cover;
+  opacity:0;transition:opacity .7s var(--ease)}
+.dawn__crisp img.is-in{opacity:1}
+/* Draws nothing. It is one large viewport tall, for trek.js to measure by. */
+.dawn__rule{position:absolute;top:0;left:0;width:1px;height:calc(100 * var(--lvh));visibility:hidden}
+
+/* No paper tooth over a photograph, and nothing to pay for blending it. */
+html[data-theme="alpenglow"] body::after{display:none}
+
+/* ---- the panels ----
+   Snow-white glass. The plate behind it is already out of focus, in the file,
+   so plain translucency reads as frosting: the blue, the gold and the rose come
+   through and shift as the panel travels over them, and no backdrop-filter has
+   to be recomputed for any of it. */
+html[data-theme="alpenglow"] .ledger__inner,
+html[data-theme="alpenglow"] .prose,
+html[data-theme="alpenglow"] .gallery,
+html[data-theme="alpenglow"] .band,
+html[data-theme="alpenglow"] .next__card,
+html[data-theme="alpenglow"] .next__index,
+html[data-theme="alpenglow"] .rail__card{
+  background:var(--glass);
+  border:1px solid rgba(255,255,255,.66);
+  border-radius:var(--panel-r);
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 34px 70px -46px rgba(16,34,66,.62)}
+html[data-theme="alpenglow"] .ledger__inner,
+html[data-theme="alpenglow"] .prose,
+html[data-theme="alpenglow"] .gallery,
+html[data-theme="alpenglow"] .next__index{padding:var(--panel-p)}
+
+/* One column, one pair of edges, from the title to the last card. The shared
+   layout keeps its gutters inside some of these boxes and outside others,
+   which nobody can see until the boxes have sides. */
+html[data-theme="alpenglow"] .ledger{padding:clamp(20px,3vw,40px) var(--gutter) var(--gap)}
+html[data-theme="alpenglow"] .body-wrap{
+  max-width:calc(var(--wrap) + var(--gutter) * 2);
+  padding:0 var(--gutter) var(--gap);
+  gap:clamp(16px,2vw,26px)}
+html[data-theme="alpenglow"] .prose{max-width:none}
+html[data-theme="alpenglow"] .gallery,
+html[data-theme="alpenglow"] .band{
+  width:min(var(--wrap), 100% - var(--gutter) * 2);max-width:none;
+  margin:0 auto var(--gap)}
+html[data-theme="alpenglow"] .next{
+  max-width:calc(var(--wrap) + var(--gutter) * 2);
+  padding:0 var(--gutter) var(--gap);
+  gap:clamp(16px,2vw,26px)}
+html[data-theme="alpenglow"] .rail{top:92px}
+
+/* The first thing inside a panel needs no rule drawn over it: the panel's own
+   edge is one. */
+html[data-theme="alpenglow"] .ledger .sec-title,
+html[data-theme="alpenglow"] .gallery .sec-title{border-top:0;padding-top:0}
+@media(min-width:1000px){
+  html[data-theme="alpenglow"] .ledger .sec-title .num,
+  html[data-theme="alpenglow"] .gallery .sec-title .num{top:.55em}
+  /* The numerals hang in a margin; the reading lines up with its heading. */
+  html[data-theme="alpenglow"] .chapter p,
+  html[data-theme="alpenglow"] .included ul{margin-left:76px}
+}
+
+html[data-theme="alpenglow"] .viz figcaption{text-wrap:balance}
+
+html[data-theme="alpenglow"] .band{overflow:hidden}
+html[data-theme="alpenglow"] .band__body{padding:clamp(30px,4.6vw,62px)}
+html[data-theme="alpenglow"] .band__meta{text-wrap:balance}
+html[data-theme="alpenglow"] .rail__card{padding:26px}
+
+/* The last two panels stand side by side, so they are cut to one height: the
+   photograph takes up the slack in the first, the rows share it in the second. */
+html[data-theme="alpenglow"] .next__card{grid-template-rows:1fr auto}
+html[data-theme="alpenglow"] .next__media{position:relative;min-height:clamp(180px,26vw,300px)}
+html[data-theme="alpenglow"] .next__media img{position:absolute;inset:0;height:100%}
+html[data-theme="alpenglow"] .next__body{padding:clamp(22px,2.4vw,32px)}
+html[data-theme="alpenglow"] .next__tag{text-wrap:balance}
+html[data-theme="alpenglow"] .next__index li:last-child a{border-bottom:0}
+@media(min-width:900px){
+  html[data-theme="alpenglow"] .next{align-items:stretch}
+  html[data-theme="alpenglow"] .next__index{display:flex;flex-direction:column}
+  html[data-theme="alpenglow"] .next__index ul{flex:1;display:flex;flex-direction:column}
+  html[data-theme="alpenglow"] .next__index li{flex:1;display:flex}
+  html[data-theme="alpenglow"] .next__index a{flex:1;align-items:center}
+}
+
+/* ---- the photographs ---- */
+html[data-theme="alpenglow"] .gallery__lead{margin-bottom:clamp(24px,3vw,38px)}
+html[data-theme="alpenglow"] .gallery__grid{gap:clamp(22px,2.6vw,34px) clamp(12px,2vw,26px)}
+@media(min-width:1000px){
+  html[data-theme="alpenglow"] .gallery__grid{grid-template-columns:repeat(3,1fr)}
+}
+/* Two across on a phone there is room for what a photograph is, not for a
+   sentence about it. The lead has the width, and keeps both. */
+@media(max-width:699px){
+  html[data-theme="alpenglow"] .gallery__grid .shot__sub{display:none}
+}
+/* The shared vignette barely reaches the corners, so on a pale panel it was
+   simply a photograph with no frame. This one feathers all four sides. */
+html[data-theme="alpenglow"] .frame-vignette .shot__btn img{
+  -webkit-mask-image:linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent),
+                     linear-gradient(180deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image:linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent),
+             linear-gradient(180deg, transparent, #000 7%, #000 93%, transparent);
+  -webkit-mask-composite:source-in;mask-composite:intersect}
+/* Film base in the page's own navy, and a whole number of sprocket holes. */
+html[data-theme="alpenglow"] .frame-film .shot__btn{background:#111b2e}
+html[data-theme="alpenglow"] .frame-film .shot__btn::before,
+html[data-theme="alpenglow"] .frame-film .shot__btn::after{
+  background:linear-gradient(90deg, transparent 25%, rgba(255,255,255,.84) 25% 75%, transparent 75%) 0 0 / 16px 100% round}
+
+/* The wide plates open at full size, so the counter is given a strip of its own
+   under them instead of being run over by the picture. */
+html[data-theme="alpenglow"] .lightbox{padding-bottom:44px}
+html[data-theme="alpenglow"] .lightbox__stage,
+html[data-theme="alpenglow"] .lightbox__stage img{max-height:calc(100svh - 60px)}
+
+/* The footer stands on the snow at the foot of the plate, which is pale enough
+   to carry it without a panel. */
+html[data-theme="alpenglow"] .site-footer{
+  padding-left:max(var(--gutter), (100% - var(--wrap)) / 2);
+  padding-right:max(var(--gutter), (100% - var(--wrap)) / 2);
+  border-top-color:rgba(20,33,58,.16);color:var(--ink)}
+/* Glass like the rest, rather than a white shelf across the photograph. */
+html[data-theme="alpenglow"] .bookbar{
+  background:rgba(248,251,254,.93);border-top-color:rgba(255,255,255,.7)}
 
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -1352,9 +1642,13 @@ html[data-theme="bloom"] .rail__card{--line:#e3d8bd}
 html.is-lite body::after{mix-blend-mode:normal;opacity:.07}
 /* A blurred backdrop behind a fixed header is recomputed as the page moves. */
 html.is-lite .site-header{backdrop-filter:none;background:rgba(251,246,236,.96)}
+html.is-lite .site-header.over-slider{background:rgba(24,29,22,.86)}
 html.is-lite[data-theme="nocturne"] .site-header{background:rgba(11,16,32,.95)}
-html.is-lite[data-theme="alpenglow"] .site-header{background:rgba(249,251,253,.96)}
-html.is-lite .snow__mote{box-shadow:none}
+html.is-lite[data-theme="alpenglow"] .site-header{
+  -webkit-backdrop-filter:none;background:rgba(248,251,254,.96)}
+html.is-lite[data-theme="alpenglow"] .site-header.over-slider{background:rgba(16,46,78,0)}
+html.is-lite[data-theme="alpenglow"] .site-header.over-slider.scrolled{background:rgba(24,56,90,.90)}
+html.is-lite[data-theme="alpenglow"] .bookbar{backdrop-filter:none;background:rgba(248,251,254,.96)}
 html.is-lite .lightbox__ui button{backdrop-filter:none;background:rgba(24,19,12,.8)}
 /* feTurbulence + feDisplacementMap, re-rasterised on every resize. */
 html.is-lite .frame-deckle .shot__btn::before{filter:none;box-shadow:var(--shadow-sm)}

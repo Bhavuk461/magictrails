@@ -160,7 +160,8 @@ window.MT_IMAGES = {
   "w": 1280,
   "widths": [
    480,
-   960
+   960,
+   1280
   ]
  },
  "Kedarkantha trek/dawn-ridge.webp": {
@@ -183,6 +184,17 @@ window.MT_IMAGES = {
    960
   ]
  },
+ "Kedarkantha trek/ground": {
+  "dir": "img/kedarkantha-trek",
+  "h": 840,
+  "soft": "ground-soft.webp",
+  "stem": "ground",
+  "w": 1280,
+  "widths": [
+   960,
+   1280
+  ]
+ },
  "Kedarkantha trek/juda-ka-talab.webp": {
   "dir": "img/kedarkantha-trek",
   "h": 960,
@@ -190,7 +202,8 @@ window.MT_IMAGES = {
   "w": 1280,
   "widths": [
    480,
-   960
+   960,
+   1280
   ]
  },
  "Kedarkantha trek/pine-canopy.webp": {

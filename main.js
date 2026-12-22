@@ -456,7 +456,10 @@
      its transforms, forcing a second layout pass every frame — so the page is
      measured when it actually changes size instead. */
   var heroTop = 0, heroBot = 0, sliderTop = 0, sliderBot = 0, storyTop = 0, storyBot = 0;
-  var hero   = document.querySelector('.hero');
+  /* A trek page that opens on a full-bleed photograph has the header laid over
+     it, the same as the homepage does. Nocturne sits this out: its header is
+     dark glass from top to bottom already. */
+  var hero   = document.querySelector('.hero, html:not([data-theme="nocturne"]) .hero-full');
   var slider = document.querySelector('.cine-slider');
   var story  = document.querySelector('.story');
 
