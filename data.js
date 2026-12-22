@@ -6,8 +6,9 @@
 //              tall one, swapped by media query), with the reading raised off
 //              it on soft beige panels
 //   nocturne - night sky with a drifting starfield
-//   alpenglow - crisp glacier-snow ground warmed by dawn gold, with drifting
-//               high-altitude snow dust and alpenglow horizon light
+//   alpenglow - the trek's own hero photograph is the ground of the whole page,
+//               sharp under the title and out of focus behind frosted panels;
+//               needs its folder listed in GROUND_FROM_HERO, build-images.py
 //
 // `galleryStyle` picks how the photographs are presented:
 //   frames    (default) a lead plate and a grid, each photo in its own frame
@@ -15,7 +16,7 @@
 //   filmstrip a full-bleed cinematic strip that re-grades the backdrop
 //
 // In the `frames` style each entry carries a `frame`, chosen for that
-// specific photograph:
+// specific photograph, and may carry a `title` and `sub` to caption it:
 //   mat      museum matting + inner hairline - formal, lets a strong frame breathe
 //   arch     arched top - architectural, sacred, or a sky-opening composition
 //   vignette soft feathered edge - mist, snowfall, haze

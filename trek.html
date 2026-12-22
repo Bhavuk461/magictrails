@@ -19,6 +19,20 @@
       var slug = new URLSearchParams(location.search).get('t');
       var t = (window.TREKS || []).filter(function(x){ return x.slug === slug; })[0];
       document.documentElement.dataset.theme = (t && t.theme) || 'journal';
+      /* Alpenglow opens on its photograph, so that is asked for here instead of
+         waiting for the scripts at the foot of the page. The widths and sizes
+         have to match the <img> buildDawn() writes in trek.js, or it is fetched
+         twice. */
+      if(t && t.theme === 'alpenglow'){
+        var dir = 'img/' + t.folder.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '/ground-';
+        var link = document.createElement('link');
+        link.rel = 'preload';
+        link.as = 'image';
+        link.fetchPriority = 'high';
+        link.imageSrcset = dir + '960.webp 960w, ' + dir + '1280.webp 1280w';
+        link.imageSizes = 'max(100vw, 165vh)';
+        document.head.appendChild(link);
+      }
     })();
   </script>
   <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
@@ -32,6 +46,20 @@
       <span class="nav-toggle__bars" aria-hidden="true"><i></i><i></i></span>
     </button>
   </header>
+  <script>
+    /* Where a trek opens on its photograph, the header is laid over it. It has
+       to start that way, or every visit opens with a pale bar fading off the
+       picture. Journal opens on paper, and nocturne's header is always dark. */
+    (function(){
+      var theme = document.documentElement.dataset.theme;
+      if(theme === 'journal' || theme === 'nocturne') return;
+      document.querySelector('.site-header').classList.add('over-slider');
+      /* The phone's toolbar takes the colour of alpenglow's sky the same way. */
+      if(theme === 'alpenglow'){
+        document.querySelector('meta[name="theme-color"]').content = '#284d6d';
+      }
+    })();
+  </script>
 
   <div class="mobile-nav" id="mobile-nav" hidden>
     <nav class="mobile-nav__inner" aria-label="Site">

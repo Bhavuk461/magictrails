@@ -92,8 +92,13 @@
   }
   function clamp(v, lo, hi){ return v < lo ? lo : v > hi ? hi : v; }
 
-  /* ---------- hero ---------- */
-  var heroImg = MT.img(t.folder + '/back.webp', {
+  /* ---------- hero ----------
+     On alpenglow the hero has no plate. Its photograph is the ground of the
+     whole page, laid behind everything by buildDawn(), and the hero is simply
+     the stretch of page with nothing standing on it yet. */
+  var OVER_GROUND = theme === 'alpenglow';
+
+  var heroImg = OVER_GROUND ? '' : MT.img(t.folder + '/back.webp', {
     alt: t.name,
     sizes: '100vw',
     loading: 'eager',
@@ -112,7 +117,8 @@
     /* Full-bleed plate, name set over the photograph. */
     hero =
       '<header class="hero-full">' +
-        '<div class="plate">' + heroImg + '<div class="plate__veil"></div></div>' +
+        (OVER_GROUND ? '' :
+          '<div class="plate">' + heroImg + '<div class="plate__veil"></div></div>') +
         '<div class="hero-full__inner">' +
           '<p class="eyebrow reveal">' + eyebrow + '</p>' +
           '<h1 class="display reveal">' + esc(t.name) + '</h1>' +
@@ -257,20 +263,33 @@
   function framedGrid(){
     var lead = shots[0];
     var rest = shots.slice(1);
+    /* Seven photographs run three across where there is room; two across, each
+       of them was the size of the lead and the lead stopped leading. */
+    var gridSizes = theme === 'alpenglow'
+      ? '(max-width:999px) 44vw, min(340px, 28vw)'
+      : '(max-width:900px) 46vw, min(560px, 44vw)';
     var mk = function(item, i, sizes){
-      return '<figure class="shot frame-' + (item.frame || 'mat') + '" data-i="' + i + '">' +
+      var open = 'Open photo ' + (i + 1) + ' of ' + shots.length;
+      /* A titled photograph is captioned; an untitled one is only numbered. */
+      var cap = item.title
+        ? '<span class="n">' + pad2(i + 1) + '</span>' +
+          '<span class="shot__title">' + esc(shotLabel(item, i)) + '</span>' +
+          (item.sub ? '<span class="shot__sub">' + esc(item.sub) + '</span>' : '')
+        : pad2(i + 1);
+      return '<figure class="shot frame-' + (item.frame || 'mat') +
+                 (item.title ? ' is-titled' : '') + '" data-i="' + i + '">' +
           '<button type="button" class="shot__btn" data-lb="' + i + '" ' +
-            'aria-label="Open photo ' + (i + 1) + ' of ' + shots.length + '">' +
-            MT.img(t.folder + '/' + item.src, { alt: t.name + ', photo ' + (i + 1), sizes: sizes }) +
+            'aria-label="' + esc(item.title ? open + ', ' + shotLabel(item, i) : open) + '">' +
+            MT.img(t.folder + '/' + item.src, { alt: shotLabel(item, i), sizes: sizes }) +
           '</button>' +
-          '<figcaption>' + pad2(i + 1) + '</figcaption>' +
+          '<figcaption>' + cap + '</figcaption>' +
         '</figure>';
     };
     return '<section class="gallery" aria-labelledby="gal-h">' +
         galHead() +
         '<div class="gallery__lead reveal">' + mk(lead, 0, '(max-width:900px) 100vw, min(1180px, 92vw)') + '</div>' +
         (rest.length ? '<div class="gallery__grid">' +
-          rest.map(function(f, i){ return mk(f, i + 1, '(max-width:900px) 46vw, min(560px, 44vw)'); }).join('') +
+          rest.map(function(f, i){ return mk(f, i + 1, gridSizes); }).join('') +
         '</div>' : '') +
       '</section>';
   }
@@ -1245,7 +1264,7 @@
   if(theme === 'verdant') buildVines();
   if(theme === 'bloom') buildGround();
   if(theme === 'nocturne') buildStars();
-  if(theme === 'alpenglow') buildSnow();
+  if(theme === 'alpenglow'){ buildDawn(); buildSnow(); }
 
   /* --- verdant --- */
   function buildVines(){
@@ -1395,6 +1414,117 @@
     }, { passive: true });
     /* Images landing change the page height, and the page height is the whole
        mapping - the drift has to be remeasured or it finishes early. */
+    window.addEventListener('load', refresh);
+  }
+
+  /* --- alpenglow (Kedarkantha): the hero photograph as the ground ---
+     One fixed layer holding two plates, cut to register with each other by
+     tools/build-images.py: the photograph as it was taken, and the same frame
+     out of focus and hazed up to daylight, running on past its own foot into
+     the snow below. The page opens on the first. As the reading comes up the
+     first fades, and the second has been underneath it all along - so there is
+     no edge where the hero stops. The lens lets go of it, the light comes up,
+     and the page carries on over the same sunrise.
+
+     The layer drifts too, as bloom's does, and for the same reasons is sized
+     in lvh and moved by transform alone. It climbs, so the sun it opens with
+     low on the screen has risen up it by the foot of the page. */
+  function buildDawn(){
+    var cut = window.MT_IMAGES && window.MT_IMAGES[t.folder + '/ground'];
+    var el = document.createElement('div');
+    el.className = 'dawn';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML =
+      '<div class="dawn__soft"></div>' +
+      '<div class="dawn__crisp">' +
+        MT.img(t.folder + (cut ? '/ground' : '/back.webp'), {
+          alt: '',                       /* the name is set over it in real text */
+          /* It is laid to cover the height of the screen as well as the width,
+             so on a phone it stands far wider than the phone does. trek.html
+             asks for it ahead of time with these same sizes. */
+          sizes: 'max(100vw, 165vh)',
+          loading: 'eager',
+          fetchpriority: 'high'
+        }) +
+      '</div>' +
+      '<div class="dawn__rule"></div>';
+    document.body.insertBefore(el, document.body.firstChild);
+
+    var photo = el.querySelector('.dawn__crisp img');
+    var soft  = el.querySelector('.dawn__soft');
+    var asked = !cut;
+
+    /* The sharp plate is what the visitor is waiting for, so it has the line to
+       itself. Nobody sees the soft one until they scroll: it is asked for once
+       the first has landed, or as soon as they do. */
+    function askSoft(){
+      if(asked) return;
+      asked = true;
+      soft.style.backgroundImage = 'url(' + cut.dir + '/' + cut.soft + ')';
+    }
+    function landed(){ photo.classList.add('is-in'); askSoft(); }
+    if(photo.complete) landed();
+    else {
+      photo.addEventListener('load', landed);
+      photo.addEventListener('error', landed);
+    }
+
+    var crisp = el.querySelector('.dawn__crisp');
+    var rule  = el.querySelector('.dawn__rule');
+    var cue   = document.querySelector('.scroll-cue');
+    var screenH = 1, slack = 0, travel = 0, span = 1, lastT = null, lastO = null;
+
+    function measure(){
+      /* One large viewport, off a ruler in the stylesheet: innerHeight changes
+         as a phone hides its toolbar, and a drift measured against that would
+         twitch every time it did. */
+      screenH = rule.offsetHeight || window.innerHeight;
+      slack   = Math.max(0, el.offsetTop + crisp.offsetHeight - screenH);
+      travel  = Math.max(slack, Math.min(el.offsetTop + el.offsetHeight - screenH, screenH * 0.45));
+      span    = Math.max(1, document.documentElement.scrollHeight - screenH);
+      lastT = lastO = null;
+    }
+
+    function update(y){
+      if(y > 8) askSoft();
+      /* While the photograph itself is still showing, the layer may only climb
+         as far as the photograph reaches; its foot must not lift off the foot
+         of the screen. The rest of the climb is spread over the reading. */
+      var gone = screenH * 0.58;
+      if(!REDUCED.matches){
+        var up = y < gone
+          ? slack * clamp(y / gone, 0, 1)
+          : slack + (travel - slack) * clamp((y - gone) / Math.max(1, span - gone), 0, 1);
+        var ty = -Math.round(up * 2) / 2;
+        if(ty !== lastT){ lastT = ty; el.style.transform = 'translate3d(0,' + ty + 'px,0)'; }
+      }
+      /* Over before the first panel is halfway up the screen: a figure or a
+         ridge line still in focus behind it reads as a smudge on the text. */
+      var k = clamp((y - screenH * 0.02) / (screenH * 0.54), 0, 1);
+      var o = +(1 - k * k * (3 - 2 * k)).toFixed(3);
+      if(o !== lastO){
+        lastO = o;
+        crisp.style.opacity = o;
+        if(cue) cue.style.opacity = o;    /* it has been answered */
+        /* Fully faded, it is a screenful of texture blending to nothing. */
+        crisp.style.visibility = o ? '' : 'hidden';
+      }
+    }
+
+    measure();
+    MT.onScroll(update);
+
+    function refresh(){ measure(); update(window.pageYOffset); }
+    var rt, w0 = window.innerWidth;
+    window.addEventListener('resize', function(){
+      clearTimeout(rt);
+      rt = setTimeout(function(){
+        /* A toolbar sliding away is not a resize worth answering. */
+        if(window.innerWidth === w0 && NARROW.matches) return;
+        w0 = window.innerWidth;
+        refresh();
+      }, 150);
+    }, { passive: true });
     window.addEventListener('load', refresh);
   }
 
